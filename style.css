@@ -891,3 +891,43 @@ body.night-mode #decksPanel .deck-group:not(.is-unchecked) .deck-buff-value {
     text-align: right;
   }
 }
+
+/* =========================================
+   PLANNER - STAT TOTALS
+========================================= */
+
+.stat-finder-summary {
+  margin-bottom: 20px;
+}
+
+.stat-finder-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-finder-total {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.stat-finder-total span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat-finder-total strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media(max-width:520px) {
+  .stat-finder-totals {
+    grid-template-columns: 1fr;
+  }
+}
