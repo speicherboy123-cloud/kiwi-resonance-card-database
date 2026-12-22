@@ -445,7 +445,7 @@ import { DECKS } from "./decks/deck-list.js";
           </div>
 
           <div class="deck-buffs">
-            <div class="deck-buff-title">Chain Reaction</div>
+            <div class="deck-buff-title">Chain Reaction Attributes</div>
             ${buffsHtml}
           </div>
         </div>
@@ -583,7 +583,7 @@ import { DECKS } from "./decks/deck-list.js";
 
     statusEl.textContent =
       `${deck.deckName || deck.deckId || "Deck"} · ` +
-      `${groups.length} groups · ${cardData.length} cards available`;
+      `${groups.length} Chain Reactions · ${cardData.length} cards available`;
 
     deckGroupsEl.innerHTML = groups.map(renderGroup).join("");
 
