@@ -11,13 +11,13 @@ import { DECKS } from "./decks/deck-list.js";
   const deckData = DECKS.flat();
 
   // HTML elements.
-  const cardsTab = document.getElementById("cardsTab");
-  const decksTab = document.getElementById("decksTab");
-  const plannerTab = document.getElementById("buffFinderTab");
+const cardsTab = document.getElementById("cardsTab");
+const decksTab = document.getElementById("decksTab");
+const plannerTab = document.getElementById("statFinderTab");
 
-  const cardsPanel = document.getElementById("cardsPanel");
-  const decksPanel = document.getElementById("decksPanel");
-  const plannerPanel = document.getElementById("buffFinderPanel");
+const cardsPanel = document.getElementById("cardsPanel");
+const decksPanel = document.getElementById("decksPanel");
+const plannerPanel = document.getElementById("statFinderPanel");
 
   const select = document.getElementById("deckSelect");
   const deckGroupsEl = document.getElementById("deckGroups");
