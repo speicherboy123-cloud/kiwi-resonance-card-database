@@ -4,7 +4,7 @@ import { DECKS } from "./decks/deck-list.js";
   // Read all registered deck databases.
   const deckData = DECKS.flat();
 
-  // Find the Planner HTML elements.
+  // Find Planner HTML elements.
   const selectionEl = document.getElementById("statFinderSelection");
   const resultsEl = document.getElementById("statFinderResults");
 
@@ -13,21 +13,29 @@ import { DECKS } from "./decks/deck-list.js";
     return;
   }
 
+  // Get the groups belonging to a deck.
+  function getGroups(deck) {
+    return Array.isArray(deck.groups)
+      ? deck.groups
+      : Array.isArray(deck.groupList)
+        ? deck.groupList
+        : [];
+  }
+
   // Get the stat name from a buff.
   function getStatName(buff) {
     return String(buff.stat ?? buff.name ?? "").trim();
   }
 
-  // Collect all unique stats from every registered deck.
+  // Get all unique available stats.
   const availableStats = [
     ...new Set(
       deckData.flatMap(deck =>
-        (Array.isArray(deck.groups) ? deck.groups : [])
-          .flatMap(group =>
-            (Array.isArray(group.buffs) ? group.buffs : [])
-              .map(getStatName)
-              .filter(Boolean)
-          )
+        getGroups(deck).flatMap(group =>
+          (Array.isArray(group.buffs) ? group.buffs : [])
+            .map(getStatName)
+            .filter(Boolean)
+        )
       )
     )
   ].sort((a, b) => a.localeCompare(b));
@@ -43,189 +51,296 @@ import { DECKS } from "./decks/deck-list.js";
     }[char]));
   }
 
-  // Create the four priority selection controls.
+  // Scale a buff to its maximum level.
+  // Counter 7 means the original value is multiplied by 8.
+  function getMaxBuffValue(rawValue) {
+    const str = String(rawValue ?? "").trim();
+    const match = str.match(/^([+-]?\d+(?:\.\d+)?)(\s*%?)$/);
+
+    if (!match) return str;
+
+    const num = Number(match[1]) * 8;
+    const decimals = (match[1].split(".")[1] || "").length;
+
+    const formatted = decimals > 0
+      ? num.toFixed(decimals)
+      : String(Math.round(num));
+
+    return `${formatted}${match[2]}`;
+  }
+
+  // Get a buff's original value.
+  function getBuffValue(buff) {
+    return buff.value ?? buff.amount ?? "";
+  }
+
+  // Create the three dropdowns.
   function renderSelection() {
     selectionEl.innerHTML = `
       <div class="stat-finder-selection">
-        ${[1, 2, 3, 4].map(priority => `
-          <div class="field">
-            <label for="statPriority${priority}">
-              Priority ${priority}
-            </label>
-            <select id="statPriority${priority}"
-                    class="stat-priority-select">
-              <option value="">${priority === 1 ? "Select a stat" : "Optional"}</option>
-              ${availableStats.map(stat => `
-                <option value="${escapeHTML(stat)}">
-                  ${escapeHTML(stat)}
-                </option>
-              `).join("")}
-            </select>
-          </div>
-        `).join("")}
+
+        <div class="field">
+          <label for="statFinderGoal">Goal</label>
+          <select id="statFinderGoal">
+            <option value="">Select goal</option>
+            <option value="activate">Activate</option>
+            <option value="maxout">Max out</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="statFinderTarget">Target</label>
+          <select id="statFinderTarget" disabled>
+            <option value="">Select target</option>
+            <option value="stat">Stat</option>
+            <option value="deck">Deck</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="statFinderChoice">Selection</label>
+          <select id="statFinderChoice" disabled>
+            <option value="">Select an option</option>
+          </select>
+        </div>
+
       </div>
     `;
 
-    selectionEl.querySelectorAll(".stat-priority-select")
-      .forEach(select => {
-        select.addEventListener("change", updateResults);
-      });
-  }
+    const goalSelect = document.getElementById("statFinderGoal");
+    const targetSelect = document.getElementById("statFinderTarget");
+    const choiceSelect = document.getElementById("statFinderChoice");
 
-  // Read the selected stats in priority order.
-  function getSelectedStats() {
-    return [1, 2, 3, 4]
-      .map(priority =>
-        document.getElementById(`statPriority${priority}`).value
-      )
-      .filter(Boolean);
-  }
+    goalSelect.addEventListener("change", () => {
+      targetSelect.disabled = !goalSelect.value;
+      targetSelect.value = "";
 
-  // Find the buffs belonging to a group.
-  function getGroupStats(group) {
-    const buffs = Array.isArray(group.buffs) ? group.buffs : [];
-
-    return new Set(
-      buffs.map(getStatName).filter(Boolean)
-    );
-  }
-
-  // Compare matching stats by priority.
-  function comparePriority(a, b) {
-    for (let i = 0; i < a.priorityMatches.length; i++) {
-      if (a.priorityMatches[i] !== b.priorityMatches[i]) {
-        return a.priorityMatches[i] - b.priorityMatches[i];
-      }
-    }
-
-    return 0;
-  }
-
-  // Find and display matching deck groups.
-  function updateResults() {
-    const selectedStats = getSelectedStats();
-
-    // Prevent duplicate selections.
-    const uniqueStats = new Set(selectedStats);
-
-    if (uniqueStats.size !== selectedStats.length) {
-      resultsEl.innerHTML = `
-        <p class="deck-empty">Please select each stat only once.</p>
-      `;
-      return;
-    }
-
-    // Update dropdown options to prevent duplicate choices.
-    selectionEl.querySelectorAll(".stat-priority-select")
-      .forEach(select => {
-        const selectedElsewhere = new Set(
-          [...selectionEl.querySelectorAll(".stat-priority-select")]
-            .filter(other => other !== select)
-            .map(other => other.value)
-            .filter(Boolean)
-        );
-
-        [...select.options].forEach(option => {
-          if (!option.value) return;
-
-          option.disabled = selectedElsewhere.has(option.value);
-        });
-      });
-
-    if (selectedStats.length === 0) {
-      resultsEl.innerHTML = `
-        <p class="deck-empty">
-          Select at least one stat to find matching deck groups.
-        </p>
-      `;
-      return;
-    }
-
-    const matches = [];
-
-    // Search every group in every deck.
-    deckData.forEach(deck => {
-      const groups = Array.isArray(deck.groups)
-        ? deck.groups
-        : Array.isArray(deck.groupList)
-          ? deck.groupList
-          : [];
-
-      groups.forEach(group => {
-        const groupStats = getGroupStats(group);
-
-        const priorityMatches = selectedStats
-          .map((stat, index) =>
-            groupStats.has(stat) ? index : -1
-          )
-          .filter(index => index !== -1);
-
-        if (priorityMatches.length === 0) return;
-
-        matches.push({
-          deckName: deck.deckName || deck.deckId || "Unnamed deck",
-          groupName: group.groupName || "Unnamed group",
-          matchedStats: selectedStats.filter(stat =>
-            groupStats.has(stat)
-          ),
-          priorityMatches,
-          matchCount: priorityMatches.length
-        });
-      });
+      resetChoice();
     });
 
-    // Sort into categories by number of matching stats.
-    const categories = [];
+    targetSelect.addEventListener("change", () => {
+      populateChoices();
+      updateResults();
+    });
 
-    for (let count = selectedStats.length; count >= 1; count--) {
-      const categoryMatches = matches
-        .filter(match => match.matchCount === count)
-        .sort(comparePriority);
+    choiceSelect.addEventListener("change", updateResults);
+  }
 
-      if (categoryMatches.length > 0) {
-        categories.push({
-          title: count === selectedStats.length
-            ? "Has all"
-            : `Has ${count}`,
-          matches: categoryMatches
-        });
-      }
+  // Reset the third dropdown.
+  function resetChoice() {
+    const choiceSelect = document.getElementById("statFinderChoice");
+
+    choiceSelect.innerHTML =
+      '<option value="">Select an option</option>';
+
+    choiceSelect.disabled = true;
+
+    resultsEl.innerHTML = "";
+  }
+
+  // Populate the third dropdown based on the selected target.
+  function populateChoices() {
+    const target = document.getElementById("statFinderTarget").value;
+    const choiceSelect = document.getElementById("statFinderChoice");
+
+    choiceSelect.innerHTML =
+      '<option value="">Select an option</option>';
+
+    let options = [];
+
+    if (target === "stat") {
+      options = availableStats.map((stat, index) => ({
+        value: String(index),
+        label: stat
+      }));
     }
 
-    if (categories.length === 0) {
-      resultsEl.innerHTML = `
-        <p class="deck-empty">No matching deck groups found.</p>
+    if (target === "deck") {
+      options = deckData.map((deck, index) => ({
+        value: String(index),
+        label: deck.deckName || deck.deckId || `Deck ${index + 1}`
+      }));
+    }
+
+    choiceSelect.innerHTML += options.map(option => `
+      <option value="${escapeHTML(option.value)}">
+        ${escapeHTML(option.label)}
+      </option>
+    `).join("");
+
+    choiceSelect.disabled = options.length === 0;
+
+    updateResults();
+  }
+
+  // Render a matching group.
+  function renderGroup(deckName, group, selectedStat, maxOut) {
+    const buffs = Array.isArray(group.buffs) ? group.buffs : [];
+
+    const displayedBuffs = selectedStat
+      ? buffs.filter(buff => getStatName(buff) === selectedStat)
+      : buffs;
+
+    const buffsHTML = displayedBuffs.map(buff => {
+      const stat = getStatName(buff);
+      const value = getBuffValue(buff);
+
+      return `
+        <div class="stat-finder-buff">
+          <span>${escapeHTML(stat)}</span>
+          <span>${escapeHTML(
+            maxOut ? getMaxBuffValue(value) : value
+          )}</span>
+        </div>
       `;
+    }).join("");
+
+    return `
+      <div class="stat-finder-match">
+        <div class="stat-finder-match-title">
+          <strong>${escapeHTML(deckName)}</strong>
+          <span>${escapeHTML(group.groupName || "Unnamed group")}</span>
+        </div>
+
+        <div class="stat-finder-match-buffs">
+          ${buffsHTML || '<div class="deck-empty">No buffs listed</div>'}
+        </div>
+      </div>
+    `;
+  }
+
+  // Update the results based on the three selections.
+  function updateResults() {
+    const goal = document.getElementById("statFinderGoal").value;
+    const target = document.getElementById("statFinderTarget").value;
+    const choice = document.getElementById("statFinderChoice").value;
+
+    if (!goal || !target || choice === "") {
+      resultsEl.innerHTML = "";
       return;
     }
 
-    // Render the results.
-    resultsEl.innerHTML = categories.map(category => `
-      <section class="stat-finder-category">
-        <h3>${category.title}</h3>
+    const maxOut = goal === "maxout";
 
-        <div class="stat-finder-matches">
-          ${category.matches.map(match => `
-            <div class="stat-finder-match">
-              <div class="stat-finder-match-title">
-                <strong>${escapeHTML(match.deckName)}</strong>
-                <span>${escapeHTML(match.groupName)}</span>
-              </div>
+    // Find groups matching the selected stat.
+    if (target === "stat") {
+      const selectedStat = availableStats[Number(choice)];
 
-              <div class="stat-finder-match-stats">
-                ${match.matchedStats.map(stat => `
-                  <span>${escapeHTML(stat)}</span>
-                `).join("")}
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      </section>
-    `).join("");
+      if (!selectedStat) return;
+
+      const matches = [];
+
+      deckData.forEach(deck => {
+        getGroups(deck).forEach(group => {
+          const buffs = Array.isArray(group.buffs) ? group.buffs : [];
+
+          const matchingBuffs = buffs.filter(
+            buff => getStatName(buff) === selectedStat
+          );
+
+          if (matchingBuffs.length === 0) return;
+
+          matches.push({
+            deckName: deck.deckName || deck.deckId || "Unnamed deck",
+            group,
+            matchingBuffs
+          });
+        });
+      });
+
+      // For Max out, sort by the highest numerical buff value.
+      if (maxOut) {
+        matches.sort((a, b) => {
+          const getNumber = item => {
+            const value = String(
+              getBuffValue(item.matchingBuffs[0])
+            );
+
+            const number = Number.parseFloat(value);
+
+            return Number.isFinite(number) ? number : -Infinity;
+          };
+
+          return getNumber(b) - getNumber(a);
+        });
+      }
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML =
+          '<p class="deck-empty">No matching groups found.</p>';
+        return;
+      }
+
+      resultsEl.innerHTML = `
+        <section class="stat-finder-category">
+          <h3>${maxOut ? "Maximum stat values" : "Matching groups"}</h3>
+
+          <div class="stat-finder-matches">
+            ${matches.map(match => {
+              const buffsHTML = match.matchingBuffs.map(buff => `
+                <div class="stat-finder-buff">
+                  <span>${escapeHTML(selectedStat)}</span>
+                  <span>${escapeHTML(
+                    maxOut
+                      ? getMaxBuffValue(getBuffValue(buff))
+                      : getBuffValue(buff)
+                  )}</span>
+                </div>
+              `).join("");
+
+              return `
+                <div class="stat-finder-match">
+                  <div class="stat-finder-match-title">
+                    <strong>${escapeHTML(match.deckName)}</strong>
+                    <span>${escapeHTML(
+                      match.group.groupName || "Unnamed group"
+                    )}</span>
+                  </div>
+                  <div class="stat-finder-match-buffs">
+                    ${buffsHTML}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+
+      return;
+    }
+
+    // Display groups belonging to the selected deck.
+    if (target === "deck") {
+      const deck = deckData[Number(choice)];
+
+      if (!deck) return;
+
+      const groups = getGroups(deck);
+
+      if (groups.length === 0) {
+        resultsEl.innerHTML =
+          '<p class="deck-empty">No groups found in this deck.</p>';
+        return;
+      }
+
+      const deckName =
+        deck.deckName || deck.deckId || "Unnamed deck";
+
+      resultsEl.innerHTML = `
+        <section class="stat-finder-category">
+          <h3>${escapeHTML(deckName)}</h3>
+
+          <div class="stat-finder-matches">
+            ${groups.map(group =>
+              renderGroup(deckName, group, null, maxOut)
+            ).join("")}
+          </div>
+        </section>
+      `;
+    }
   }
 
   // Initialize the Stat Finder.
   renderSelection();
-  updateResults();
 
 })();
