@@ -63,6 +63,7 @@ function render(){
     : '<div class="empty">No cards match those filters.</div>';
 }
 
+// Search, filters and display toggles
 ['q','rarity','class','section','source','showIcon','showDraw','showSelector','showRandom']
   .forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));
 
@@ -75,6 +76,22 @@ $('q').addEventListener('input',()=>{
   $('qMobile').value=$('q').value;
 });
 
+// Cards per row slider
+const cardsPerRow=$('cardsPerRow');
+const cardsPerRowValue=$('cardsPerRowValue');
+const results=$('results');
+
+function updateCardsPerRow(){
+  const count=Number(cardsPerRow.value);
+
+  results.style.setProperty('--cards-per-row',count);
+  cardsPerRowValue.textContent=count;
+}
+
+cardsPerRow.addEventListener('input',updateCardsPerRow);
+updateCardsPerRow();
+
+// Back to top
 const backToTop=$('backToTop');
 
 function updateBackToTop(){
