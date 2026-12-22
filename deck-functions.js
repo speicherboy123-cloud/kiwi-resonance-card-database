@@ -1,3 +1,4 @@
+
 import { DECKS } from "./decks/deck-list.js";
 
 (function () {
@@ -12,37 +13,45 @@ import { DECKS } from "./decks/deck-list.js";
   // HTML elements.
   const cardsTab = document.getElementById("cardsTab");
   const decksTab = document.getElementById("decksTab");
+  const plannerTab = document.getElementById("buffFinderTab");
+
   const cardsPanel = document.getElementById("cardsPanel");
   const decksPanel = document.getElementById("decksPanel");
+  const plannerPanel = document.getElementById("buffFinderPanel");
 
   const select = document.getElementById("deckSelect");
   const deckGroupsEl = document.getElementById("deckGroups");
   const statusEl = document.getElementById("deckStatus");
 
   if (
-    !cardsTab || !decksTab ||
-    !cardsPanel || !decksPanel ||
+    !cardsTab || !decksTab || !plannerTab ||
+    !cardsPanel || !decksPanel || !plannerPanel ||
     !select || !deckGroupsEl || !statusEl
   ) {
     console.error("Decks: Required HTML elements are missing.");
     return;
   }
 
-  // Switch between Cards and Decks.
+  // Switch between Cards, Decks and Planner.
   function showPanel(which) {
     const showCards = which === "cards";
+    const showDecks = which === "decks";
+    const showPlanner = which === "planner";
 
     cardsPanel.hidden = !showCards;
-    decksPanel.hidden = showCards;
+    decksPanel.hidden = !showDecks;
+    plannerPanel.hidden = !showPlanner;
 
     cardsTab.setAttribute("aria-selected", String(showCards));
-    decksTab.setAttribute("aria-selected", String(!showCards));
+    decksTab.setAttribute("aria-selected", String(showDecks));
+    plannerTab.setAttribute("aria-selected", String(showPlanner));
 
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   cardsTab.addEventListener("click", () => showPanel("cards"));
   decksTab.addEventListener("click", () => showPanel("decks"));
+  plannerTab.addEventListener("click", () => showPanel("planner"));
 
   // Escape HTML characters.
   const escDeck = value =>
