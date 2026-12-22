@@ -1,2 +1,2 @@
-# kiwi-resonance-card-database
+# card-database
 Card Database for Echo
