@@ -76,21 +76,6 @@ $('q').addEventListener('input',()=>{
   $('qMobile').value=$('q').value;
 });
 
-// Cards per row slider
-const cardsPerRow=$('cardsPerRow');
-const cardsPerRowValue=$('cardsPerRowValue');
-const results=$('results');
-
-function updateCardsPerRow(){
-  const count=Number(cardsPerRow.value);
-
-  results.style.setProperty('--cards-per-row',count);
-  cardsPerRowValue.textContent=count;
-}
-
-cardsPerRow.addEventListener('input',updateCardsPerRow);
-updateCardsPerRow();
-
 // Back to top
 const backToTop=$('backToTop');
 
