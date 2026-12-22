@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -12,6 +13,7 @@
   <nav class="db-tabs" aria-label="Database sections">
     <button type="button" class="db-tab" id="cardsTab" aria-selected="true">Card Database</button>
     <button type="button" class="db-tab" id="decksTab" aria-selected="false">Deck Tracker</button>
+    <button type="button" class="db-tab" id="buffFinderTab" aria-selected="false">Planner</button>
   </nav>
 
   <section id="cardsPanel">
@@ -137,6 +139,18 @@
     <div id="deckGroups" class="deck-groups"></div>
   </section>
 
+  <section id="buffFinderPanel" hidden aria-labelledby="buffFinderHeading">
+    <header class="deck-header">
+      <div>
+        <h2 id="buffFinderHeading">Planner</h2>
+        <div class="deck-sub">Select up to 4 stat buffs in priority order.</div>
+      </div>
+    </header>
+
+    <div id="buffFinderSelection"></div>
+    <div id="buffFinderResults"></div>
+  </section>
+
   <footer>Data is based on the supplied CARD_DB file. This page is a read-only reference.</footer>
 
 </main>
@@ -146,6 +160,7 @@
 <script src="card-data.js"></script>
 <script src="card-functions.js"></script>
 <script type="module" src="deck-functions.js"></script>
+<script type="module" src="buff-finder.js"></script>
 
 </body>
 </html>
