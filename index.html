@@ -7,160 +7,313 @@
 <title>Card Database</title>
 <link rel="stylesheet" href="style.css">
 </head>
+
 <body class="night-mode">
-<main class="wrap">
 
-  <nav class="db-tabs" aria-label="Database sections">
-    <button type="button" class="db-tab" id="cardsTab" aria-selected="true">Card Database</button>
-    <button type="button" class="db-tab" id="decksTab" aria-selected="false">Deck Tracker</button>
-    <button type="button" class="db-tab" id="statFinderTab" aria-selected="false">Planner</button>
-  </nav>
+<main class="wrap app-layout">
 
-  <section id="cardsPanel">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar" id="appSidebar">
 
-    <header class="hero">
-      <div>
-        <h1>Echocalypse Resonance Card Database</h1>
-        <p class="sub">Search and filter cards by rarity, class, subgroup, and source.</p>
-      </div>
-    </header>
+    <div class="sidebar-top">
+      <button
+        type="button"
+        class="sidebar-toggle"
+        id="sidebarToggle"
+        aria-label="Collapse sidebar"
+        aria-expanded="true"
+        aria-controls="appSidebar"
+      >
+        ☰
+      </button>
 
-    <div class="mobile-search-sticky" aria-label="Sticky card search">
-      <div class="field search">
-        <label for="qMobile">Search cards</label>
-        <input id="qMobile" type="search" placeholder="Search database" autocomplete="off" aria-label="Search cards">
-      </div>
+      <span class="sidebar-current-tab" id="sidebarCurrentTab">
+        Card Database
+      </span>
     </div>
 
-    <div class="sticky-controls">
+    <nav class="db-tabs" aria-label="Database sections">
 
-      <section class="filters" aria-label="Card filters">
+      <button
+        type="button"
+        class="db-tab"
+        id="cardsTab"
+        aria-selected="true"
+        title="Card Database"
+      >
+        <span class="db-tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+            <path d="M3 12l9 4 9-4"/>
+            <path d="M3 17l9 4 9-4"/>
+          </svg>
+        </span>
+        <span class="db-tab-label">Card Database</span>
+      </button>
+
+      <button
+        type="button"
+        class="db-tab"
+        id="decksTab"
+        aria-selected="false"
+        title="Deck Tracker"
+      >
+        <span class="db-tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="8" height="8" rx="1"/>
+            <rect x="13" y="3" width="8" height="8" rx="1"/>
+            <rect x="3" y="13" width="8" height="8" rx="1"/>
+            <rect x="13" y="13" width="8" height="8" rx="1"/>
+          </svg>
+        </span>
+        <span class="db-tab-label">Deck Tracker</span>
+      </button>
+
+      <button
+        type="button"
+        class="db-tab"
+        id="statFinderTab"
+        aria-selected="false"
+        title="Planner"
+      >
+        <span class="db-tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="5" y="3" width="14" height="18" rx="2"/>
+            <path d="M9 8h6"/>
+            <path d="M9 12h6"/>
+            <path d="M9 16h3"/>
+          </svg>
+        </span>
+        <span class="db-tab-label">Planner</span>
+      </button>
+
+    </nav>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="app-content">
+
+    <!-- CARD DATABASE -->
+    <section id="cardsPanel">
+
+      <header class="hero">
+        <div>
+          <h1>Echocalypse Resonance Card Database</h1>
+          <p class="sub">Search and filter cards by rarity, class, subgroup, and source.</p>
+        </div>
+      </header>
+
+      <div class="mobile-search-sticky" aria-label="Sticky card search">
         <div class="field search">
-          <label for="q">Search cards</label>
-          <input id="q" type="search" placeholder="Search database" autocomplete="off">
+          <label for="qMobile">Search cards</label>
+          <input
+            id="qMobile"
+            type="search"
+            placeholder="Search database"
+            autocomplete="off"
+            aria-label="Search cards"
+          >
         </div>
-
-        <div class="field">
-          <label for="rarity">Rarity</label>
-          <select id="rarity">
-            <option value="">All rarities</option>
-            <option>UR</option>
-            <option>SSR</option>
-            <option>SR</option>
-            <option>R</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="class">Card class</label>
-          <select id="class">
-            <option value="">All classes</option>
-            <option>Case</option>
-            <option>Varm</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="section">Subgroup</label>
-          <select id="section">
-            <option value="">All subgroups</option>
-            <option>UR 3</option>
-            <option>UR 2</option>
-            <option>UR 1</option>
-            <option>Limited SSR 2</option>
-            <option>Limited SSR 1</option>
-            <option>Ethereal Pal</option>
-            <option>Shooting the Breeze</option>
-            <option>Sweetheart Party</option>
-            <option>Standard SSR</option>
-            <option>SR</option>
-            <option>R</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="source">Obtainability</label>
-          <select id="source">
-            <option value="">All sources</option>
-            <option value="cardSummon">Card Summon</option>
-            <option value="selector">Selection Chest</option>
-            <option value="random">Random Chest</option>
-          </select>
-        </div>
-      </section>
-
-      <section class="display-options" aria-label="Display options">
-        <label class="option">
-          <input type="checkbox" id="showIcon" checked>
-          <span>Show icon</span>
-        </label>
-
-        <label class="option">
-          <input type="checkbox" id="nightMode" checked>
-          <span>Night mode</span>
-        </label>
-
-        <label class="option">
-          <input type="checkbox" id="showDraw">
-          <span>Show draw</span>
-        </label>
-
-        <label class="option">
-          <input type="checkbox" id="showSelector">
-          <span>Show selector</span>
-        </label>
-
-        <label class="option">
-          <input type="checkbox" id="showRandom">
-          <span>Show random</span>
-        </label>
-      </section>
-
-    </div>
-
-    <div class="toolbar">
-      <span id="resultCount" aria-live="polite"></span>
-    </div>
-
-    <section class="grid" id="results" aria-live="polite"></section>
-
-  </section>
-
-  <section id="decksPanel" hidden aria-labelledby="decksHeading">
-    <div class="deck-header">
-      <div>
-        <h2 id="decksHeading">Deck Tracker</h2>
-        <div class="deck-sub">Read-only display · deck records are not edited here.</div>
       </div>
-      <select id="deckSelect" aria-label="Choose deck"></select>
-    </div>
 
-    <div id="deckStatus" class="deck-status"></div>
-    <div id="deckGroups" class="deck-groups"></div>
-  </section>
+      <div class="sticky-controls">
 
-  <section id="statFinderPanel" hidden aria-labelledby="statFinderHeading">
-    <header class="deck-header">
-      <div>
-        <h2 id="statFinderHeading">Planner</h2>
-        <div class="deck-sub">Select up to 4 stat buffs in priority order.</div>
+        <section class="filters" aria-label="Card filters">
+
+          <div class="field search">
+            <label for="q">Search cards</label>
+            <input
+              id="q"
+              type="search"
+              placeholder="Search database"
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="field">
+            <label for="rarity">Rarity</label>
+            <select id="rarity">
+              <option value="">All rarities</option>
+              <option>UR</option>
+              <option>SSR</option>
+              <option>SR</option>
+              <option>R</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="class">Card class</label>
+            <select id="class">
+              <option value="">All classes</option>
+              <option>Case</option>
+              <option>Varm</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="section">Subgroup</label>
+            <select id="section">
+              <option value="">All subgroups</option>
+              <option>UR 3</option>
+              <option>UR 2</option>
+              <option>UR 1</option>
+              <option>Limited SSR 2</option>
+              <option>Limited SSR 1</option>
+              <option>Ethereal Pal</option>
+              <option>Shooting the Breeze</option>
+              <option>Sweetheart Party</option>
+              <option>Standard SSR</option>
+              <option>SR</option>
+              <option>R</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="source">Obtainability</label>
+            <select id="source">
+              <option value="">All sources</option>
+              <option value="cardSummon">Card Summon</option>
+              <option value="selector">Selection Chest</option>
+              <option value="random">Random Chest</option>
+            </select>
+          </div>
+
+        </section>
+
+        <section class="display-options" aria-label="Display options">
+
+          <label class="option">
+            <input type="checkbox" id="showIcon" checked>
+            <span>Show icon</span>
+          </label>
+
+          <label class="option">
+            <input type="checkbox" id="nightMode" checked>
+            <span>Night mode</span>
+          </label>
+
+          <label class="option">
+            <input type="checkbox" id="showDraw">
+            <span>Show draw</span>
+          </label>
+
+          <label class="option">
+            <input type="checkbox" id="showSelector">
+            <span>Show selector</span>
+          </label>
+
+          <label class="option">
+            <input type="checkbox" id="showRandom">
+            <span>Show random</span>
+          </label>
+
+        </section>
+
       </div>
-    </header>
 
-    <div id="statFinderSelection"></div>
-    <div id="statFinderResults"></div>
-  </section>
+      <div class="toolbar">
+        <span id="resultCount" aria-live="polite"></span>
+      </div>
 
-  <footer>Data is based on the supplied CARD_DB file. This page is a read-only reference.</footer>
+      <section class="grid" id="results" aria-live="polite"></section>
+
+    </section>
+
+    <!-- DECK TRACKER -->
+    <section id="decksPanel" hidden aria-labelledby="decksHeading">
+
+      <div class="deck-header">
+        <div>
+          <h2 id="decksHeading">Deck Tracker</h2>
+          <div class="deck-sub">Read-only display · deck records are not edited here.</div>
+        </div>
+
+        <select id="deckSelect" aria-label="Choose deck"></select>
+      </div>
+
+      <div id="deckStatus" class="deck-status"></div>
+      <div id="deckGroups" class="deck-groups"></div>
+
+    </section>
+
+    <!-- PLANNER -->
+    <section id="statFinderPanel" hidden aria-labelledby="statFinderHeading">
+
+      <header class="deck-header">
+        <div>
+          <h2 id="statFinderHeading">Planner</h2>
+          <div class="deck-sub">Choose a goal and target to find matching deck groups.</div>
+        </div>
+      </header>
+
+      <div id="statFinderSelection"></div>
+      <div id="statFinderResults"></div>
+
+    </section>
+
+    <footer>
+      Data is based on the supplied CARD_DB file. This page is a read-only reference.
+    </footer>
+
+  </div>
 
 </main>
 
-<button type="button" class="back-to-top" id="backToTop" aria-label="Return to the top of the page">↑ Top</button>
+<button
+  type="button"
+  class="back-to-top"
+  id="backToTop"
+  aria-label="Return to the top of the page"
+>
+  ↑ Top
+</button>
 
 <script src="card-data.js"></script>
 <script src="card-functions.js"></script>
 <script type="module" src="deck-functions.js"></script>
 <script type="module" src="stat-finder.js"></script>
+
+<!-- SIDEBAR BEHAVIOR -->
+<script>
+  const appSidebar = document.getElementById("appSidebar");
+  const sidebarToggle = document.getElementById("sidebarToggle");
+  const sidebarCurrentTab = document.getElementById("sidebarCurrentTab");
+
+  const navigationTabs = [
+    document.getElementById("cardsTab"),
+    document.getElementById("decksTab"),
+    document.getElementById("statFinderTab")
+  ];
+
+  sidebarToggle.addEventListener("click", () => {
+    const isCollapsed = appSidebar.classList.toggle("collapsed");
+
+    sidebarToggle.setAttribute("aria-expanded", String(!isCollapsed));
+    sidebarToggle.setAttribute(
+      "aria-label",
+      isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+    );
+  });
+
+  function updateSidebarTabName() {
+    const activeTab = navigationTabs.find(
+      tab => tab.getAttribute("aria-selected") === "true"
+    );
+
+    if (activeTab) {
+      sidebarCurrentTab.textContent = activeTab.textContent.trim();
+    }
+  }
+
+  navigationTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      requestAnimationFrame(updateSidebarTabName);
+    });
+  });
+
+  updateSidebarTabName();
+</script>
 
 </body>
 </html>
