@@ -7,7 +7,7 @@ import { DECKS } from "./decks/deck-list.js";
     : [];
 
   // Read all registered deck databases.
-  const deckData = DECKS;
+  const deckData = DECKS.flat();
 
   // HTML elements.
   const cardsTab = document.getElementById("cardsTab");
