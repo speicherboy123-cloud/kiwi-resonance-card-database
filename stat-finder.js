@@ -1,3 +1,4 @@
+
 import { DECKS } from "./decks/deck-list.js";
 
 const STATE_KEY = "card_db_deck_state_v1";
@@ -49,6 +50,31 @@ if (!selectionEl || !resultsEl || !plannerTab) {
     return Number(value.toFixed(2)).toString();
   }
 
+  function getNumericValue(value) {
+    if (typeof value === "number") {
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    if (typeof value === "string") {
+      const match = value.match(/^[+-]?\d+(?:\.\d+)?/);
+
+      if (match) {
+        const number = Number(match[0]);
+        return Number.isFinite(number) ? number : 0;
+      }
+    }
+
+    return 0;
+  }
+
+  function getValueSuffix(value) {
+    if (typeof value === "string") {
+      return value.replace(/^[+-]?\d+(?:\.\d+)?/, "");
+    }
+
+    return "";
+  }
+
   function getScaledValue(value, count) {
     const multiplier = 1 + count;
 
@@ -57,7 +83,7 @@ if (!selectionEl || !resultsEl || !plannerTab) {
     }
 
     if (typeof value === "string") {
-      const match = value.match(/^(-?\d+(?:\.\d+)?)(.*)$/);
+      const match = value.match(/^([+-]?\d+(?:\.\d+)?)(.*)$/);
 
       if (match) {
         const number = Number(match[1]);
@@ -216,7 +242,10 @@ if (!selectionEl || !resultsEl || !plannerTab) {
       state: getGroupState(item.group)
     }));
 
-    if (selectedGoal === "Activate") {
+    // Activate → Deck: show only inactive groups.
+    // Activate → Stat is handled separately so totals can include
+    // both activated and inactive groups.
+    if (selectedGoal === "Activate" && selectedTarget === "Deck") {
       matches = matches.filter(
         item => !item.state.isActivated
       );
@@ -301,6 +330,112 @@ if (!selectionEl || !resultsEl || !plannerTab) {
     return card;
   }
 
+  function renderStatSummary(matches) {
+    let currentTotal = 0;
+    let potentialTotal = 0;
+    let maximumTotal = 0;
+    let suffix = "";
+
+    matches.forEach(({ group, state }) => {
+      (group.buffs || []).forEach(buff => {
+        if (getStatName(buff) !== selectedChoice) return;
+
+        const value = getBuffValue(buff);
+        const baseValue = getNumericValue(value);
+
+        suffix = getValueSuffix(value);
+
+        const currentContribution = baseValue * (1 + state.count);
+
+        // Current total includes activated groups only.
+        if (state.isActivated) {
+          currentTotal += currentContribution;
+        }
+
+        // Potential total includes all groups at their current levels.
+        potentialTotal += currentContribution;
+
+        // Maximum total assumes every group is at level 7.
+        maximumTotal += baseValue * 8;
+      });
+    });
+
+    const summary = createElement("div", "stat-finder-summary");
+
+    const summaryHeading = createElement(
+      "h3",
+      "stat-finder-results-heading",
+      `${selectedChoice} – ${
+        selectedGoal === "Activate"
+          ? "Activation overview"
+          : "Maximum progress"
+      }`
+    );
+
+    const totals = createElement("div", "stat-finder-totals");
+
+    const firstTotal = createElement("div", "stat-finder-total");
+    firstTotal.append(
+      createElement("span", "", "Current total"),
+      createElement(
+        "strong",
+        "",
+        `${formatNumber(currentTotal)}${suffix}`
+      )
+    );
+
+    const secondLabel = selectedGoal === "Activate"
+      ? "Potential total"
+      : "Maximum total";
+
+    const secondValue = selectedGoal === "Activate"
+      ? potentialTotal
+      : maximumTotal;
+
+    const secondTotal = createElement("div", "stat-finder-total");
+    secondTotal.append(
+      createElement("span", "", secondLabel),
+      createElement(
+        "strong",
+        "",
+        `${formatNumber(secondValue)}${suffix}`
+      )
+    );
+
+    totals.append(firstTotal, secondTotal);
+    summary.append(summaryHeading, totals);
+
+    resultsEl.appendChild(summary);
+  }
+
+  function renderGroupList(matches, headingText) {
+    const heading = createElement(
+      "h3",
+      "stat-finder-results-heading",
+      headingText
+    );
+
+    if (!matches.length) {
+      resultsEl.append(
+        heading,
+        createElement(
+          "p",
+          "stat-finder-empty",
+          "No matching groups found."
+        )
+      );
+      return;
+    }
+
+    const list = createElement("div", "stat-finder-results-list");
+
+    matches.forEach(item => {
+      list.appendChild(renderGroup(item));
+    });
+
+    resultsEl.append(heading, list);
+  }
+
   function updateResults() {
     resultsEl.replaceChildren();
 
@@ -310,6 +445,30 @@ if (!selectionEl || !resultsEl || !plannerTab) {
 
     const matches = getMatchingGroups();
 
+    if (selectedTarget === "Stat") {
+      // Both stat goals display totals.
+      renderStatSummary(matches);
+
+      if (selectedGoal === "Activate") {
+        const inactiveGroups = matches.filter(
+          item => !item.state.isActivated
+        );
+
+        renderGroupList(
+          inactiveGroups,
+          "Groups available to activate"
+        );
+      } else {
+        renderGroupList(
+          matches,
+          "Contributing groups"
+        );
+      }
+
+      return;
+    }
+
+    // Existing Deck target behavior.
     if (!matches.length) {
       resultsEl.appendChild(
         createElement(
