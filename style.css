@@ -233,6 +233,7 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
+  position: relative;
 }
 
 .name {
@@ -300,7 +301,7 @@ body {
 
 .card-icon {
   position: absolute;
-  left: 15px;
+  left: 0;
   top: 50%;
   transform: translateY(-50%);
   width: 44px;
@@ -312,15 +313,11 @@ body {
 }
 
 .card-heading {
-  position: absolute;
-  left: 83px;
-  right: 15px;
-  top: 50%;
-  transform: translateY(-50%);
   display: flex;
   align-items: center;
   min-width: 0;
   min-height: 44px;
+  margin-left: 59px;
 }
 
 .empty {
