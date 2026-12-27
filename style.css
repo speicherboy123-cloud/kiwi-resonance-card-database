@@ -953,3 +953,197 @@ body.night-mode #decksPanel .deck-group:not(.is-unchecked) .deck-buff-value {
     grid-template-columns: 1fr;
   }
 }
+
+
+
+/* ==============================
+   INVENTORY
+============================== */
+
+#inventoryPanel[hidden] {
+  display: none !important;
+}
+
+.inventory-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.inventory-views {
+  display: flex;
+  gap: 8px;
+}
+
+.inventory-view {
+  border: 1px solid var(--border, #555);
+  border-radius: 8px;
+  padding: 9px 16px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.inventory-view.active {
+  background: var(--accent, #5478dc);
+  color: white;
+}
+
+.inventory-grid-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.inventory-grid-control label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.inventory-grid-control input {
+  width: 100%;
+}
+
+.inventory-summary {
+  margin: 12px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.inventory-rarity-section {
+  margin-bottom: 30px;
+}
+
+.inventory-rarity-heading {
+  margin: 20px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border, #555);
+}
+
+.inventory-class-heading {
+  margin: 14px 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.inventory-card-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(var(--inventory-columns, 6), minmax(0, 1fr));
+  gap: 10px;
+}
+
+.inventory-card {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border, #555);
+  border-radius: 10px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.inventory-card-art {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.inventory-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.inventory-image-placeholder {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.inventory-card-name {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.inventory-alt-name {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.inventory-card-class {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.inventory-quantity-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.inventory-quantity {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px 3px;
+  border: 1px solid var(--border, #555);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  text-align: center;
+  font-size: 14px;
+}
+
+.inventory-empty {
+  padding: 30px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 520px) {
+  .inventory-toolbar {
+    align-items: stretch;
+  }
+
+  .inventory-views {
+    width: 100%;
+  }
+
+  .inventory-view {
+    flex: 1;
+  }
+
+  .inventory-grid-control {
+    width: 100%;
+  }
+
+  .inventory-card-grid {
+    gap: 6px;
+  }
+
+  .inventory-card {
+    padding: 5px;
+  }
+
+  .inventory-card-name {
+    font-size: 11px;
+  }
+}
