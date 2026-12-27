@@ -165,74 +165,103 @@
     `;
   }
 
+  
   function render() {
     const orderedCards = getOrderedCards();
-
+  
     const ownedCount = orderedCards.filter(
       card => getQuantity(card) > 0
     ).length;
-
+  
     const totalCopies = orderedCards.reduce(
       (total, card) => total + getQuantity(card),
       0
     );
-
+  
     summary.textContent =
       `${ownedCount} of ${orderedCards.length} cards owned · ` +
       `${totalCopies} total copies`;
-
+  
     const visibleCards = currentView === "owned"
       ? orderedCards.filter(card => getQuantity(card) > 0)
       : orderedCards;
-
+  
     cardsContainer.style.setProperty(
       "--inventory-columns",
       gridColumns
     );
-
+  
     if (!visibleCards.length) {
       cardsContainer.innerHTML =
         '<div class="inventory-empty">No cards in your inventory yet.</div>';
       return;
     }
-
-    cardsContainer.innerHTML = rarityOrder.map(rarity => {
+  
+    function renderSection(title, cards) {
+      if (!cards.length) return "";
+  
+      return `
+        <section class="inventory-rarity-section">
+          <h4 class="inventory-class-heading">${esc(title)}</h4>
+          <div class="inventory-card-grid">
+            ${cards.map(renderCard).join("")}
+          </div>
+        </section>
+      `;
+    }
+  
+    let html = "";
+  
+    // UR: all Case subgroups first, followed by all Varm subgroups.
+    ["UR 3", "UR 2", "UR 1"].forEach(section => {
+      const cards = visibleCards.filter(card =>
+        card.rarity === "UR" &&
+        card.section === section &&
+        card.cardClass === "Case"
+      );
+  
+      html += renderSection(section + " · Case", cards);
+    });
+  
+    ["UR 3", "UR 2", "UR 1"].forEach(section => {
+      const cards = visibleCards.filter(card =>
+        card.rarity === "UR" &&
+        card.section === section &&
+        card.cardClass === "Varm"
+      );
+  
+      html += renderSection(section + " · Varm", cards);
+    });
+  
+    // Remaining rarities retain their existing Case-then-Varm order.
+    ["SSR", "SR", "R"].forEach(rarity => {
       const rarityCards = visibleCards.filter(
         card => card.rarity === rarity
       );
-
-      if (!rarityCards.length) return "";
-
-      const cases = rarityCards.filter(
-        card => card.cardClass === "Case"
-      );
-
-      const varms = rarityCards.filter(
-        card => card.cardClass === "Varm"
-      );
-
-      return `
+  
+      if (!rarityCards.length) return;
+  
+      html += `
         <section class="inventory-rarity-section">
           <h3 class="inventory-rarity-heading">${esc(rarity)}</h3>
-
-          ${cases.length ? `
-            <h4 class="inventory-class-heading">Case</h4>
-            <div class="inventory-card-grid">
-              ${cases.map(renderCard).join("")}
-            </div>
-          ` : ""}
-
-          ${varms.length ? `
-            <h4 class="inventory-class-heading">Varm</h4>
-            <div class="inventory-card-grid">
-              ${varms.map(renderCard).join("")}
-            </div>
-          ` : ""}
+          <h4 class="inventory-class-heading">Case</h4>
+          <div class="inventory-card-grid">
+            ${rarityCards
+              .filter(card => card.cardClass === "Case")
+              .map(renderCard).join("")}
+          </div>
+          <h4 class="inventory-class-heading">Varm</h4>
+          <div class="inventory-card-grid">
+            ${rarityCards
+              .filter(card => card.cardClass === "Varm")
+              .map(renderCard).join("")}
+          </div>
         </section>
       `;
-    }).join("");
-
-    // Attach quantity controls after rendering.
+    });
+  
+    cardsContainer.innerHTML = html;
+  
     cardsContainer.querySelectorAll(".inventory-quantity")
       .forEach(input => {
         input.addEventListener("change", () => {
@@ -241,10 +270,10 @@
             0,
             Math.floor(Number(input.value) || 0)
           );
-
+  
           quantities[id] = value;
           input.value = value;
-
+  
           saveInventory();
           render();
         });
