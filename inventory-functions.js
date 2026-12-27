@@ -23,8 +23,6 @@
     return;
   }
 
-  const rarityOrder = ["UR", "SSR", "SR", "R"];
-
   let currentView = "all";
   let gridColumns = 6;
   let quantities = loadInventory();
@@ -61,16 +59,12 @@
     return Math.max(0, Number(quantities[card.id]) || 0);
   }
 
-  // Reverse the original order separately for Case and Varm.
-  // All Cases are displayed before all Varms.
- 
   function getOrderedCards() {
     const ordered = [];
-  
-    // Special ordering for UR subgroups.
+
+    // UR ordering: all Case cards first, then all Varm cards.
     const urSections = ["UR 3", "UR 2", "UR 1"];
-  
-    // All UR Case cards first.
+
     urSections.forEach(section => {
       ordered.push(
         ...cardData
@@ -82,8 +76,7 @@
           .reverse()
       );
     });
-  
-    // Then all UR Varm cards.
+
     urSections.forEach(section => {
       ordered.push(
         ...cardData
@@ -95,26 +88,26 @@
           .reverse()
       );
     });
-  
-    // Keep the existing ordering for the remaining rarities.
+
+    // SSR, SR and R retain their existing Case-then-Varm order.
     ["SSR", "SR", "R"].forEach(rarity => {
       const rarityCards = cardData.filter(
         card => card.rarity === rarity
       );
-  
+
       ordered.push(
         ...rarityCards
           .filter(card => card.cardClass === "Case")
           .reverse()
       );
-  
+
       ordered.push(
         ...rarityCards
           .filter(card => card.cardClass === "Varm")
           .reverse()
       );
     });
-  
+
     return ordered;
   }
 
@@ -161,55 +154,100 @@
     `;
   }
 
-  
   function render() {
     const orderedCards = getOrderedCards();
-  
+
     const ownedCount = orderedCards.filter(
       card => getQuantity(card) > 0
     ).length;
-  
+
     const totalCopies = orderedCards.reduce(
       (total, card) => total + getQuantity(card),
       0
     );
-  
+
     summary.textContent =
       `${ownedCount} of ${orderedCards.length} cards owned · ` +
       `${totalCopies} total copies`;
-  
+
     const visibleCards = currentView === "owned"
       ? orderedCards.filter(card => getQuantity(card) > 0)
       : orderedCards;
-  
+
     cardsContainer.style.setProperty(
       "--inventory-columns",
       gridColumns
     );
-  
+
     if (!visibleCards.length) {
       cardsContainer.innerHTML =
         '<div class="inventory-empty">No cards in your inventory yet.</div>';
       return;
     }
 
-  let html = "";
-  
-  // Display all UR cards in one consecutive list.
-  // Order is already arranged in getOrderedCards():
-  // UR 3 Case → UR 2 Case → UR 1 Case →
-  // UR 3 Varm → UR 2 Varm → UR 1 Varm.
-  const urCards = visibleCards.filter(card => card.rarity === "UR");
-  
-  if (urCards.length) {
-    html += `
-      <section class="inventory-rarity-section">
-        <div class="inventory-card-grid">
-          ${urCards.map(renderCard).join("")}
-        </div>
-      </section>
-    `;
-  }    
+    let html = "";
+
+    // All UR cards in one consecutive grid, without subgroup headers.
+    const urCards = visibleCards.filter(
+      card => card.rarity === "UR"
+    );
+
+    if (urCards.length) {
+      html += `
+        <section class="inventory-rarity-section">
+          <div class="inventory-card-grid">
+            ${urCards.map(renderCard).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    // SSR, SR and R retain their existing section layout.
+    ["SSR", "SR", "R"].forEach(rarity => {
+      const rarityCards = visibleCards.filter(
+        card => card.rarity === rarity
+      );
+
+      if (!rarityCards.length) return;
+
+      html += `
+        <section class="inventory-rarity-section">
+          <h3 class="inventory-rarity-heading">${esc(rarity)}</h3>
+          <h4 class="inventory-class-heading">Case</h4>
+          <div class="inventory-card-grid">
+            ${rarityCards
+              .filter(card => card.cardClass === "Case")
+              .map(renderCard).join("")}
+          </div>
+          <h4 class="inventory-class-heading">Varm</h4>
+          <div class="inventory-card-grid">
+            ${rarityCards
+              .filter(card => card.cardClass === "Varm")
+              .map(renderCard).join("")}
+          </div>
+        </section>
+      `;
+    });
+
+    cardsContainer.innerHTML = html;
+
+    cardsContainer.querySelectorAll(".inventory-quantity")
+      .forEach(input => {
+        input.addEventListener("change", () => {
+          const id = input.dataset.cardId;
+          const value = Math.max(
+            0,
+            Math.floor(Number(input.value) || 0)
+          );
+
+          quantities[id] = value;
+          input.value = value;
+
+          saveInventory();
+          render();
+        });
+      });
+  }
 
   function showInventory() {
     if (cardsPanel) cardsPanel.hidden = true;
@@ -257,6 +295,7 @@
   $("inventoryColumns").addEventListener("input", event => {
     gridColumns = Number(event.target.value);
     $("inventoryColumnValue").textContent = gridColumns;
+
     cardsContainer.style.setProperty(
       "--inventory-columns",
       gridColumns
