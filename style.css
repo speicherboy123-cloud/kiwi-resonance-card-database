@@ -225,6 +225,7 @@ body {
   padding: 15px;
   box-shadow: var(--shadow);
   min-width: 0;
+  position: relative;
 }
 
 .top {
@@ -299,7 +300,7 @@ body {
 
 .card-icon {
   position: absolute;
-  left: -83px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
   width: 44px;
@@ -316,7 +317,6 @@ body {
   min-width: 0;
   min-height: 44px;
   margin-left: 83px;
-  position: relative;
 }
 
 .empty {
