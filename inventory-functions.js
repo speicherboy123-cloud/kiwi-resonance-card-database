@@ -144,10 +144,6 @@
             : ""}
         </div>
 
-        <div class="inventory-card-class">
-          ${esc(card.cardClass)}
-        </div>
-
         <label class="inventory-quantity-label">
           Quantity
           <input
