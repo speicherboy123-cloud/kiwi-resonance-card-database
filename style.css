@@ -312,11 +312,15 @@ body {
 }
 
 .card-heading {
+  position: absolute;
+  left: 83px;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   min-width: 0;
   min-height: 44px;
-  margin-left: 83px;
 }
 
 .empty {
