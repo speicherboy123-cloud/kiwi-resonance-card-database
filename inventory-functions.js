@@ -63,23 +63,58 @@
 
   // Reverse the original order separately for Case and Varm.
   // All Cases are displayed before all Varms.
+ 
   function getOrderedCards() {
     const ordered = [];
-
-    rarityOrder.forEach(rarity => {
-      const rarityCards = cardData.filter(card => card.rarity === rarity);
-
-      const cases = rarityCards
-        .filter(card => card.cardClass === "Case")
-        .reverse();
-
-      const varms = rarityCards
-        .filter(card => card.cardClass === "Varm")
-        .reverse();
-
-      ordered.push(...cases, ...varms);
+  
+    // Special ordering for UR subgroups.
+    const urSections = ["UR 3", "UR 2", "UR 1"];
+  
+    // All UR Case cards first.
+    urSections.forEach(section => {
+      ordered.push(
+        ...cardData
+          .filter(card =>
+            card.rarity === "UR" &&
+            card.section === section &&
+            card.cardClass === "Case"
+          )
+          .reverse()
+      );
     });
-
+  
+    // Then all UR Varm cards.
+    urSections.forEach(section => {
+      ordered.push(
+        ...cardData
+          .filter(card =>
+            card.rarity === "UR" &&
+            card.section === section &&
+            card.cardClass === "Varm"
+          )
+          .reverse()
+      );
+    });
+  
+    // Keep the existing ordering for the remaining rarities.
+    ["SSR", "SR", "R"].forEach(rarity => {
+      const rarityCards = cardData.filter(
+        card => card.rarity === rarity
+      );
+  
+      ordered.push(
+        ...rarityCards
+          .filter(card => card.cardClass === "Case")
+          .reverse()
+      );
+  
+      ordered.push(
+        ...rarityCards
+          .filter(card => card.cardClass === "Varm")
+          .reverse()
+      );
+    });
+  
     return ordered;
   }
 
