@@ -13,6 +13,7 @@
     <button type="button" class="db-tab" id="cardsTab" aria-selected="true">Card Database</button>
     <button type="button" class="db-tab" id="decksTab" aria-selected="false">Deck Tracker</button>
     <button type="button" class="db-tab" id="statFinderTab" aria-selected="false">Planner</button>
+    <button type="button" class="db-tab" id="inventoryTab" aria-selected="false">Inventory</button>
   </nav>
 
   <section id="cardsPanel">
@@ -150,6 +151,43 @@
     <div id="statFinderResults"></div>
   </section>
 
+  <section id="inventoryPanel" hidden>
+    <header class="deck-header">
+      <div>
+        <h2>Inventory</h2>
+        <div class="deck-sub">Record your owned card quantities.</div>
+      </div>
+    </header>
+  
+    <div class="inventory-toolbar">
+      <div class="inventory-views">
+        <button type="button" id="inventoryAll" class="inventory-view active">
+          All Cards
+        </button>
+        <button type="button" id="inventoryOwned" class="inventory-view">
+          Owned Cards
+        </button>
+      </div>
+  
+      <div class="inventory-grid-control">
+        <label for="inventoryColumns">
+          Grid width: <span id="inventoryColumnValue">6</span> columns
+        </label>
+        <input
+          type="range"
+          id="inventoryColumns"
+          min="2"
+          max="10"
+          value="6"
+          step="1"
+        >
+      </div>
+    </div>
+  
+    <div id="inventorySummary" class="inventory-summary"></div>
+    <div id="inventoryCards" class="inventory-cards"></div>
+  </section>
+  
   <footer>Data is based on the supplied CARD_DB file. This page is a read-only reference.</footer>
 
 </main>
