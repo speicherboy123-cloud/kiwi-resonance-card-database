@@ -62,7 +62,7 @@
   function getOrderedCards() {
     const ordered = [];
 
-    // UR ordering: all Case cards first, then all Varm cards.
+    // UR: Case cards first, followed by Varm cards.
     const urSections = ["UR 3", "UR 2", "UR 1"];
 
     urSections.forEach(section => {
@@ -89,21 +89,74 @@
       );
     });
 
-    // SSR, SR and R retain their existing Case-then-Varm order.
-    ["SSR", "SR", "R"].forEach(rarity => {
-      const rarityCards = cardData.filter(
-        card => card.rarity === rarity
-      );
+    // SSR Case groups.
+    const ssrCaseSections = [
+      "Limited SSR 2",
+      "Limited SSR 1",
+      "Standard SSR"
+    ];
 
+    ssrCaseSections.forEach(section => {
       ordered.push(
-        ...rarityCards
-          .filter(card => card.cardClass === "Case")
+        ...cardData
+          .filter(card =>
+            card.rarity === "SSR" &&
+            card.section === section &&
+            card.cardClass === "Case"
+          )
           .reverse()
       );
+    });
 
+    // SSR Varm groups.
+    ssrCaseSections.forEach(section => {
       ordered.push(
-        ...rarityCards
-          .filter(card => card.cardClass === "Varm")
+        ...cardData
+          .filter(card =>
+            card.rarity === "SSR" &&
+            card.section === section &&
+            card.cardClass === "Varm"
+          )
+          .reverse()
+      );
+    });
+
+    // Special SSR groups.
+    [
+      "Ethereal Pal",
+      "Shooting the Breeze",
+      "Sweetheart Party"
+    ].forEach(section => {
+      ordered.push(
+        ...cardData
+          .filter(card =>
+            card.rarity === "SSR" &&
+            card.section === section
+          )
+          .reverse()
+      );
+    });
+
+    // SR: Case followed by Varm.
+    ["Case", "Varm"].forEach(cardClass => {
+      ordered.push(
+        ...cardData
+          .filter(card =>
+            card.rarity === "SR" &&
+            card.cardClass === cardClass
+          )
+          .reverse()
+      );
+    });
+
+    // R: Case followed by Varm.
+    ["Case", "Varm"].forEach(cardClass => {
+      ordered.push(
+        ...cardData
+          .filter(card =>
+            card.rarity === "R" &&
+            card.cardClass === cardClass
+          )
           .reverse()
       );
     });
@@ -187,23 +240,23 @@
 
     let html = "";
 
-    // All UR cards in one consecutive grid, without subgroup headers.
-    const urCards = visibleCards.filter(
-      card => card.rarity === "UR"
+    // All UR and SSR cards in one continuous grid.
+    const urSsrCards = visibleCards.filter(
+      card => card.rarity === "UR" || card.rarity === "SSR"
     );
 
-    if (urCards.length) {
+    if (urSsrCards.length) {
       html += `
         <section class="inventory-rarity-section">
           <div class="inventory-card-grid">
-            ${urCards.map(renderCard).join("")}
+            ${urSsrCards.map(renderCard).join("")}
           </div>
         </section>
       `;
     }
 
-    // SSR, SR and R retain their existing section layout.
-    ["SSR", "SR", "R"].forEach(rarity => {
+    // SR and R retain their rarity and class headings.
+    ["SR", "R"].forEach(rarity => {
       const rarityCards = visibleCards.filter(
         card => card.rarity === rarity
       );
@@ -213,12 +266,14 @@
       html += `
         <section class="inventory-rarity-section">
           <h3 class="inventory-rarity-heading">${esc(rarity)}</h3>
+
           <h4 class="inventory-class-heading">Case</h4>
           <div class="inventory-card-grid">
             ${rarityCards
               .filter(card => card.cardClass === "Case")
               .map(renderCard).join("")}
           </div>
+
           <h4 class="inventory-class-heading">Varm</h4>
           <div class="inventory-card-grid">
             ${rarityCards
