@@ -90,13 +90,13 @@
     });
 
     // SSR Case groups.
-    const ssrCaseSections = [
+    const ssrSections = [
       "Limited SSR 2",
       "Limited SSR 1",
       "Standard SSR"
     ];
 
-    ssrCaseSections.forEach(section => {
+    ssrSections.forEach(section => {
       ordered.push(
         ...cardData
           .filter(card =>
@@ -109,7 +109,7 @@
     });
 
     // SSR Varm groups.
-    ssrCaseSections.forEach(section => {
+    ssrSections.forEach(section => {
       ordered.push(
         ...cardData
           .filter(card =>
@@ -121,7 +121,7 @@
       );
     });
 
-    // Special SSR groups.
+    // Special SSR groups: EP, STB, SP.
     [
       "Ethereal Pal",
       "Shooting the Breeze",
@@ -238,53 +238,15 @@
       return;
     }
 
-    let html = "";
-
-    // All UR and SSR cards in one continuous grid.
-    const urSsrCards = visibleCards.filter(
-      card => card.rarity === "UR" || card.rarity === "SSR"
-    );
-
-    if (urSsrCards.length) {
-      html += `
-        <section class="inventory-rarity-section">
-          <div class="inventory-card-grid">
-            ${urSsrCards.map(renderCard).join("")}
-          </div>
-        </section>
-      `;
-    }
-
-    // SR and R retain their rarity and class headings.
-    ["SR", "R"].forEach(rarity => {
-      const rarityCards = visibleCards.filter(
-        card => card.rarity === rarity
-      );
-
-      if (!rarityCards.length) return;
-
-      html += `
-        <section class="inventory-rarity-section">
-          <h3 class="inventory-rarity-heading">${esc(rarity)}</h3>
-
-          <h4 class="inventory-class-heading">Case</h4>
-          <div class="inventory-card-grid">
-            ${rarityCards
-              .filter(card => card.cardClass === "Case")
-              .map(renderCard).join("")}
-          </div>
-
-          <h4 class="inventory-class-heading">Varm</h4>
-          <div class="inventory-card-grid">
-            ${rarityCards
-              .filter(card => card.cardClass === "Varm")
-              .map(renderCard).join("")}
-          </div>
-        </section>
-      `;
-    });
-
-    cardsContainer.innerHTML = html;
+    // Display every card in one continuous grid.
+    // The order is determined by getOrderedCards().
+    cardsContainer.innerHTML = `
+      <section class="inventory-rarity-section">
+        <div class="inventory-card-grid">
+          ${visibleCards.map(renderCard).join("")}
+        </div>
+      </section>
+    `;
 
     cardsContainer.querySelectorAll(".inventory-quantity")
       .forEach(input => {
