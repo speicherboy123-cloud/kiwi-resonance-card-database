@@ -196,89 +196,24 @@
         '<div class="inventory-empty">No cards in your inventory yet.</div>';
       return;
     }
+
+  let html = "";
   
-    function renderSection(title, cards) {
-      if (!cards.length) return "";
+  // Display all UR cards in one consecutive list.
+  // Order is already arranged in getOrderedCards():
+  // UR 3 Case → UR 2 Case → UR 1 Case →
+  // UR 3 Varm → UR 2 Varm → UR 1 Varm.
+  const urCards = visibleCards.filter(card => card.rarity === "UR");
   
-      return `
-        <section class="inventory-rarity-section">
-          <h4 class="inventory-class-heading">${esc(title)}</h4>
-          <div class="inventory-card-grid">
-            ${cards.map(renderCard).join("")}
-          </div>
-        </section>
-      `;
-    }
-  
-    let html = "";
-  
-    // UR: all Case subgroups first, followed by all Varm subgroups.
-    ["UR 3", "UR 2", "UR 1"].forEach(section => {
-      const cards = visibleCards.filter(card =>
-        card.rarity === "UR" &&
-        card.section === section &&
-        card.cardClass === "Case"
-      );
-  
-      html += renderSection(section + " · Case", cards);
-    });
-  
-    ["UR 3", "UR 2", "UR 1"].forEach(section => {
-      const cards = visibleCards.filter(card =>
-        card.rarity === "UR" &&
-        card.section === section &&
-        card.cardClass === "Varm"
-      );
-  
-      html += renderSection(section + " · Varm", cards);
-    });
-  
-    // Remaining rarities retain their existing Case-then-Varm order.
-    ["SSR", "SR", "R"].forEach(rarity => {
-      const rarityCards = visibleCards.filter(
-        card => card.rarity === rarity
-      );
-  
-      if (!rarityCards.length) return;
-  
-      html += `
-        <section class="inventory-rarity-section">
-          <h3 class="inventory-rarity-heading">${esc(rarity)}</h3>
-          <h4 class="inventory-class-heading">Case</h4>
-          <div class="inventory-card-grid">
-            ${rarityCards
-              .filter(card => card.cardClass === "Case")
-              .map(renderCard).join("")}
-          </div>
-          <h4 class="inventory-class-heading">Varm</h4>
-          <div class="inventory-card-grid">
-            ${rarityCards
-              .filter(card => card.cardClass === "Varm")
-              .map(renderCard).join("")}
-          </div>
-        </section>
-      `;
-    });
-  
-    cardsContainer.innerHTML = html;
-  
-    cardsContainer.querySelectorAll(".inventory-quantity")
-      .forEach(input => {
-        input.addEventListener("change", () => {
-          const id = input.dataset.cardId;
-          const value = Math.max(
-            0,
-            Math.floor(Number(input.value) || 0)
-          );
-  
-          quantities[id] = value;
-          input.value = value;
-  
-          saveInventory();
-          render();
-        });
-      });
-  }
+  if (urCards.length) {
+    html += `
+      <section class="inventory-rarity-section">
+        <div class="inventory-card-grid">
+          ${urCards.map(renderCard).join("")}
+        </div>
+      </section>
+    `;
+  }    
 
   function showInventory() {
     if (cardsPanel) cardsPanel.hidden = true;
